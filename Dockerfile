@@ -506,9 +506,9 @@ RUN --network=none codex --version \
 # clients differ.
 FROM runner-cli-core AS runner-cli-no-docker
 
-# Backward-compatible generic CLI flavor. Existing builds targeting runner-cli
-# retain Docker and Compose clients for operators that connect to a daemon. It
-# stays the LAST stage so a build without --target still produces it.
+
+# Backward-compatible generic CLI flavor.
+# Retained for deployments that explicitly target runner-cli.
 FROM runner-cli-core AS runner-cli
 
 USER root
@@ -516,3 +516,7 @@ USER root
 RUN apk add --no-cache docker-cli docker-compose
 
 USER node
+
+# ── Railway default deployment ────────────────────────────────────────────
+# Lightweight API gateway. CloudCLI runs as a separate Railway service.
+FROM runner-base AS final
