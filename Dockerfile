@@ -373,13 +373,18 @@ COPY --chown=node:node --from=builder /app/LICENSE ./LICENSE
 
 EXPOSE 20128
 
-# Drop to non-root before ENTRYPOINT/CMD so every derived stage (runner-cli,
-# runner-web) also runs as a non-root user unless they explicitly switch back.
-USER node
 
-# Warns if the mounted data volume has wrong ownership
+# Start as root so the entrypoint can repair Railway's mounted volume.
+# The helper launches the application as the non-root node user (UID/GID 1000).
+USER root
+
+# Railway volume ownership repair helper
+COPY --chmod=755 scripts/railway-volume-entrypoint.mjs /app/railway-volume-entrypoint.mjs
+
+# Startup permission check and repair
 COPY --chmod=755 scripts/check-permissions.sh /app/check-permissions.sh
 ENTRYPOINT ["/app/check-permissions.sh"]
+
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD ["node", "healthcheck.mjs"]
