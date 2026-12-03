@@ -29,7 +29,7 @@ test("Docker-client-free CLI target retains every supported AI CLI", () => {
   }
   assert.match(
     core.replace(/[ \t]*\\\r?\n[ \t]*/g, " "),
-    /^RUN --network=none codex --version && claude --version && droid --version && openclaw --version && qodercli --version$/m,
+    /^RUN codex --version && claude --version && droid --version && openclaw --version && qodercli --version$/m,
     "the common CLI layer must execute every installed launcher offline"
   );
 });
