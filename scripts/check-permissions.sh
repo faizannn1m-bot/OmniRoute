@@ -1,3 +1,4 @@
+
 #!/bin/sh
 set -e
 
@@ -13,6 +14,12 @@ fi
 # fixed argv only; do not pass the subpath as a CLI argument or script body.
 if [ -f docker/ensure-docker-base-path.mjs ]; then
   node docker/ensure-docker-base-path.mjs || exit 1
+fi
+
+# Repair Railway volume ownership before starting the application.
+# The helper repairs ownership and launches the app as UID/GID 1000.
+if [ "$(id -u)" -eq 0 ]; then
+  exec node /app/railway-volume-entrypoint.mjs "$@"
 fi
 
 DATA_PATH="${DATA_DIR:-/app/data}"
